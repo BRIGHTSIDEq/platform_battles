@@ -27,6 +27,10 @@ class Renderer:
         self.draw_platforms(game_state.platforms_top)
         self.draw_platforms(game_state.platforms_bottom)
 
+        # Рисуем все эффекты ударов ПЕРЕД шариками
+        for effect in game_state.hit_effects:
+            effect.draw(self.screen)
+
         # Рисуем все шары
         for ball in game_state.balls:
             ball.draw(self.screen)
@@ -38,6 +42,11 @@ class Renderer:
         # Интерфейс снизу
         self.draw_text(game_state.ball_bottom.name, self.font_medium, game_state.ball_bottom.color, WIDTH // 2, HEIGHT - 100)
         self.draw_text(f"Dmg: {game_state.ball_bottom.damage}", self.font_small, (255,255,255), WIDTH // 2, HEIGHT - 50)
+
+        # Показываем количество активных шариков
+        if len(game_state.balls) > 2:
+            clone_text = f"Clones: {len(game_state.balls) - 2}"
+            self.draw_text(clone_text, self.font_small, (200, 200, 200), WIDTH // 2, HEIGHT // 2 + 40)
 
         # Победный экран
         if game_state.winner and game_state.winner != "Draw!":
@@ -54,6 +63,7 @@ class Renderer:
             health_color = (255, int(255 * health_percent), int(255 * health_percent))
             pygame.draw.rect(self.screen, health_color, p.rect)
             pygame.draw.rect(self.screen, PLATFORM_BORDER_COLOR, p.rect, 4)
-            # Только HP
+            
+            # HP текст
             hp_text = f"HP: {int(p.health)}"
             self.draw_text(hp_text, self.font_small, (0,0,0), p.rect.centerx, p.rect.centery)
