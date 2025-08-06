@@ -12,21 +12,21 @@ BALL_OPTIONS = [
 ]
 
 BALL_DESCRIPTIONS = {
-    "One Punchy": "Медленный, но ломает всё одним ударом",
-    "Laserry": "Вращающийся лазер наносит постоянный урон", 
-    "Duplicator": "Каждые 5 ударов создаёт клона",
-    "Gravislam": "Увеличивает гравитацию с каждым ударом",
-    "Poisony": "Отравляет платформы накапливающимся ядом",
-    "SpeedySlam": "Ускоряется с каждым ударом",
-    "TenSlammy": "10 шариков в одном с мощным уроном"
+    "One Punchy": "Slow but destroys everything in one hit",
+    "Laserry": "Rotating laser deals constant damage", 
+    "Duplicator": "Creates clones every 5 hits",
+    "Gravislam": "Increases gravity with each hit",
+    "Poisony": "Poisons platforms with stacking damage",
+    "SpeedySlam": "Gets faster with each hit",
+    "TenSlammy": "10 balls in one with massive damage"
 }
 
 def draw_menu(screen, font, selected_top, selected_bottom):
-    screen.fill((245, 245, 220))  # бежевый фон
+    screen.fill((245, 245, 220))  # Beige background
 
     title_font = pygame.font.Font(FONT_PATH, 45)
-    text_top = title_font.render("Выберите шарик сверху:", True, (0, 0, 0))
-    text_bottom = title_font.render("Выберите шарик снизу:", True, (0, 0, 0))
+    text_top = title_font.render("Choose TOP Ball:", True, (0, 0, 0))
+    text_bottom = title_font.render("Choose BOTTOM Ball:", True, (0, 0, 0))
     screen.blit(text_top, (50, 20))
     screen.blit(text_bottom, (50, HEIGHT//2 + 20))
 
@@ -37,28 +37,28 @@ def draw_menu(screen, font, selected_top, selected_bottom):
         color_top = (0, 100, 255) if i == selected_top else (0,0,0)
         color_bottom = (255, 100, 0) if i == selected_bottom else (0,0,0)
         
-        # Сверху
+        # Top selection
         text = option_font.render(option, True, color_top)
         screen.blit(text, (100, 80 + i*50))
         
-        # Описание сверху
+        # Top description
         if i == selected_top:
             desc = desc_font.render(BALL_DESCRIPTIONS[option], True, (0, 50, 150))
             screen.blit(desc, (120, 110 + i*50))
         
-        # Снизу
+        # Bottom selection
         text2 = option_font.render(option, True, color_bottom)
         screen.blit(text2, (100, HEIGHT//2 + 80 + i*50))
         
-        # Описание снизу
+        # Bottom description
         if i == selected_bottom:
             desc2 = desc_font.render(BALL_DESCRIPTIONS[option], True, (150, 50, 0))
             screen.blit(desc2, (120, HEIGHT//2 + 110 + i*50))
 
     instr_font = pygame.font.Font(FONT_PATH, 22)
-    instr1 = instr_font.render("Используйте стрелки Вверх/Вниз для выбора сверху", True, (0,0,0))
-    instr2 = instr_font.render("Используйте W/S для выбора снизу", True, (0,0,0))
-    instr3 = instr_font.render("Нажмите ENTER для подтверждения", True, (0,0,0))
+    instr1 = instr_font.render("Use UP/DOWN arrows for top ball", True, (0,0,0))
+    instr2 = instr_font.render("Use W/S for bottom ball", True, (0,0,0))
+    instr3 = instr_font.render("Press ENTER to confirm", True, (0,0,0))
     screen.blit(instr1, (50, HEIGHT - 120))
     screen.blit(instr2, (50, HEIGHT - 95))
     screen.blit(instr3, (50, HEIGHT - 70))
@@ -68,7 +68,7 @@ def draw_menu(screen, font, selected_top, selected_bottom):
 def get_selection():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("Выбор шариков")
+    pygame.display.set_caption("Ball Selection")
 
     selected_top = 0
     selected_bottom = 0

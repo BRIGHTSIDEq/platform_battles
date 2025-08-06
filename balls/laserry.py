@@ -6,61 +6,65 @@ from config import HEIGHT, WIDTH
 class Laserry(Ball):
     def __init__(self, x, y, direction, hit_sound=None):
         super().__init__(x, y, radius=22, color=(255, 0, 0), name="Laserry", direction=direction, hit_sound=hit_sound)
-        self.damage = 1
-        self.laser_damage = 1
-        self.laser_cooldown = 3  # Лазер бьёт каждые 3 кадра
+        self.damage = 20
+        self.laser_damage = 30
+        self.laser_cooldown = 5  # Slower laser hits for better balance
         self.laser_timer = 0
-        self.angle = 0  # угол в градусах
-        self.rotation_speed = 8  # скорость вращения лазера
-        self.laser_length = 300
-        self.pulse_phase = 0  # для пульсации лазера
+        self.angle = 0  # angle in degrees
+        self.rotation_speed = 4  # Slower rotation speed
+        self.laser_length = 300  # Shorter laser
+        self.pulse_phase = 0  # for laser pulsation
         self.hit_count = 0
+        
+        # Slower movement for Laserry
+        self.gravity = 0.4
+        self.max_speed = 10  # Slower than other balls
 
     def update(self, platforms, game_state, frame_count):
         super().update(platforms, game_state, frame_count)
 
         self.laser_timer += 1
-        self.pulse_phase += 0.3  # Скорость пульсации
+        self.pulse_phase += 0.2  # Slower pulsation
         
         if self.laser_timer >= self.laser_cooldown:
             self.laser_timer = 0
 
-            # Вычисляем позицию конца лазера
+            # Calculate laser end position
             rad_angle = math.radians(self.angle)
             laser_end_x = self.rect.centerx + self.laser_length * math.cos(rad_angle)
             laser_end_y = self.rect.centery - self.laser_length * math.sin(rad_angle)
 
-            # Проверяем столкновения лазера с платформами
+            # Check laser collisions with platforms
             for platform in platforms:
                 if self.line_rect_collision((self.rect.centerx, self.rect.centery), (laser_end_x, laser_end_y), platform.rect):
                     platform.take_damage(self.laser_damage)
                     game_state.hit_events.append(frame_count)
                     
-                    # Добавляем эффект попадания лазера
-                    from balls.effects import HitEffect
-                    hit_effect = HitEffect(platform.rect.center, max_radius=30, duration=15, color=(255, 100, 100))
+                    # Add laser hit effect
+                    from balls.effects import LaserHitEffect
+                    hit_effect = LaserHitEffect(platform.rect.center, duration=15)
                     game_state.hit_effects.append(hit_effect)
 
-        # Вращаем лазер
+        # Rotate laser slowly
         self.angle = (self.angle + self.rotation_speed) % 360
 
     def attack(self, platform, game_state, frame_count):
         super().attack(platform, game_state, frame_count)
         self.hit_count += 1
         self.damage += 1
-        self.laser_damage += 2  # Лазер становится сильнее быстрее чем основной урон
+        self.laser_damage += 1  # Balanced laser damage growth
 
     def draw(self, screen):
-        # Рисуем основной шарик
+        # Draw main ball
         super().draw(screen)
         
-        # Добавляем красное свечение
+        # Add red glow
         center_x, center_y = self.rect.center
-        glow_surf = pygame.Surface((self.radius*2.5, self.radius*2.5), pygame.SRCALPHA)
-        pygame.draw.circle(glow_surf, (255, 0, 0, 60), (self.radius*1.25, self.radius*1.25), self.radius*1.25)
-        screen.blit(glow_surf, (center_x - self.radius*1.25, center_y - self.radius*1.25))
+        glow_surf = pygame.Surface((self.radius*2.2, self.radius*2.2), pygame.SRCALPHA)
+        pygame.draw.circle(glow_surf, (255, 0, 0, 50), (self.radius*1.1, self.radius*1.1), self.radius*1.1)
+        screen.blit(glow_surf, (center_x - self.radius*1.1, center_y - self.radius*1.1))
 
-        # Рисуем пульсирующий лазер
+        # Draw pulsating laser
         rad_angle = math.radians(self.angle)
         start_pos = self.rect.center
         end_pos = (
@@ -68,7 +72,7 @@ class Laserry(Ball):
             int(self.rect.centery - self.laser_length * math.sin(rad_angle))
         )
         
-        # Проверяем, не выходит ли лазер за границы экрана
+        # Clamp laser to screen boundaries
         if end_pos[0] < 0:
             end_pos = (0, start_pos[1] + (0 - start_pos[0]) * math.tan(math.pi - rad_angle))
         elif end_pos[0] > WIDTH:
@@ -79,21 +83,30 @@ class Laserry(Ball):
         elif end_pos[1] > HEIGHT:
             end_pos = (start_pos[0] + (HEIGHT - start_pos[1]) / math.tan(math.pi/2 - rad_angle), HEIGHT)
         
-        # Пульсация лазера
+        # Laser pulsation
         pulse_intensity = abs(math.sin(self.pulse_phase))
-        laser_thickness = int(3 + 2 * pulse_intensity)
-        laser_brightness = int(200 + 55 * pulse_intensity)
+        laser_thickness = int(2 + 1 * pulse_intensity)
+        laser_brightness = int(180 + 40 * pulse_intensity)
         
-        # Рисуем лазер с пульсирующим эффектом
+        # Draw laser with pulsating effect
         laser_color = (laser_brightness, 0, 0)
         
-        # Внешний толстый лазер (слабее)
-        pygame.draw.line(screen, (laser_brightness//2, 0, 0), start_pos, end_pos, laser_thickness + 2)
-        # Внутренний яркий лазер
+        # Outer thick laser (weaker)
+        pygame.draw.line(screen, (laser_brightness//2, 0, 0), start_pos, end_pos, laser_thickness + 1)
+        # Inner bright laser
         pygame.draw.line(screen, laser_color, start_pos, end_pos, laser_thickness)
-        # Центральная яркая линия
+        # Central bright line
         pygame.draw.line(screen, (255, 150, 150), start_pos, end_pos, 1)
 
     def line_rect_collision(self, p1, p2, rect):
-        """Проверяет пересечение линии с прямоугольником"""
+        """Check line-rectangle intersection"""
         return rect.clipline(p1, p2)
+    
+    def get_stats(self):
+        """Return Laserry specific statistics"""
+        return {
+            "Damage": self.damage,
+            "Laser DMG": self.laser_damage,
+            "Hits": self.hit_count,
+            "Angle": f"{self.angle:.0f}°"
+        }
